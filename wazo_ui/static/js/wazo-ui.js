@@ -48,6 +48,13 @@ $.extend(true, $.fn.dataTable.defaults, {
 $.fn.validator.Constructor.INPUT_SELECTOR = ':input:not([type="hidden"], [type="submit"], [type="reset"],' +
   ' [disabled], button, .hidden :input, .select2-search__field)';
 
+// Bootstrap 3.4 sanitizes popover templates; keep the attributes that
+// bootstrap-confirmation uses to find its buttons.
+var confirmationDefaults = $.fn.confirmation.Constructor.DEFAULTS;
+confirmationDefaults.whiteList = $.extend({}, confirmationDefaults.whiteList, {
+  a: confirmationDefaults.whiteList.a.concat(['data-apply', 'data-dismiss'])
+});
+
 function concatHashToString(hash){
   var emptyStr = '';
   $.each(hash, function(index){
