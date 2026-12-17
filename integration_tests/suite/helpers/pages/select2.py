@@ -1,10 +1,13 @@
-# Copyright 2018-2023 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2018-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 # Based from https://gist.github.com/rafaelugolini/d2067a8c8c54026ac029
 
-from selenium.common.exceptions import NoSuchElementException, WebDriverException
-from selenium.webdriver import ActionChains
+from selenium.common.exceptions import (
+    NoSuchElementException,
+    StaleElementReferenceException,
+    WebDriverException,
+)
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
@@ -23,10 +26,7 @@ class Select2:
     def click(self, element=None):
         if element is None:
             element = self.element
-        click_element = (
-            ActionChains(self.browser).click_and_hold(element).release(element)
-        )
-        click_element.perform()
+        element.click()
 
     def open(self):
         if not self.is_open:
@@ -42,10 +42,19 @@ class Select2:
             self.click()
 
     def select(self, name):
-        for item in self.items:
-            if item.text == name:
-                self.click(item)
-                return
+        # Select2 can redraw its results after opening: find the item again
+        def click_item(_):
+            for item in self.items:
+                if item.text == name:
+                    self.click(item)
+                    return True
+            return False
+
+        WebDriverWait(
+            self.browser,
+            self.TIMEOUT,
+            ignored_exceptions=[StaleElementReferenceException],
+        ).until(click_item, f'Select2 item not found: {name}')
 
     def ajax_complete(self, driver):
         try:
