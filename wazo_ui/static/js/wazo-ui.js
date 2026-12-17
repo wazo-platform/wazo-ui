@@ -48,6 +48,14 @@ $.extend(true, $.fn.dataTable.defaults, {
 $.fn.validator.Constructor.INPUT_SELECTOR = ':input:not([type="hidden"], [type="submit"], [type="reset"],' +
   ' [disabled], button, .hidden :input, .select2-search__field)';
 
+// jQuery 3 runs Deferred callbacks asynchronously, so a validation can see a
+// select that a plugin script empties before it refills it with AJAX.
+$(document).ajaxStop(function () {
+  $('form').filter(function () {
+    return $(this).data('bs.validator');
+  }).validator('update');
+});
+
 // Bootstrap 3.4 sanitizes popover templates; keep the attributes that
 // bootstrap-confirmation uses to find its buttons.
 var confirmationDefaults = $.fn.confirmation.Constructor.DEFAULTS;
