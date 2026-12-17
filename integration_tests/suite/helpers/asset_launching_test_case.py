@@ -1,10 +1,14 @@
-# Copyright 2018-2023 The Wazo Authors  (see the AUTHORS file)
+# Copyright 2018-2026 The Wazo Authors  (see the AUTHORS file)
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from wazo_test_helpers.asset_launching_test_case import AssetLaunchingTestCase
+from wazo_test_helpers.auth import AuthClient
 
 from .pages.browser import RemoteBrowser
 from .pages.page import Page
+
+# The auth mock gives this user to any valid login
+LOGIN_USER_UUID = 'uuid-multitenant'
 
 
 class AdminUIAssetLaunchingTestCase(AssetLaunchingTestCase):
@@ -14,6 +18,15 @@ class AdminUIAssetLaunchingTestCase(AssetLaunchingTestCase):
     def setUpClass(cls):
         super().setUpClass()
         try:
+            auth = AuthClient('127.0.0.1', cls.service_port(9497, 'auth'))
+            auth.set_users(
+                {
+                    'uuid': LOGIN_USER_UUID,
+                    'username': 'admin',
+                    'firstname': 'Admin',
+                    'lastname': 'UI',
+                }
+            )
             cls.browser = cls.setup_browser()
             cls.browser.start()
         except Exception:
