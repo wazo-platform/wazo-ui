@@ -1,6 +1,5 @@
 function selectMainPhoneNumber(uuid) {
-    let button = $('#main_phone_number-'+uuid);
-    let url = button.context.URL+'/select_main_number';
+    let url = document.URL+'/select_main_number';
     let body = {number_uuid: uuid};
     $.ajax({
         url: url,

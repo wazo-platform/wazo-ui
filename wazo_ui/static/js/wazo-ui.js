@@ -48,6 +48,13 @@ $.extend(true, $.fn.dataTable.defaults, {
 $.fn.validator.Constructor.INPUT_SELECTOR = ':input:not([type="hidden"], [type="submit"], [type="reset"],' +
   ' [disabled], button, .hidden :input, .select2-search__field)';
 
+// Bootstrap 3.4 sanitizes popover templates; keep the attributes that
+// bootstrap-confirmation uses to find its buttons.
+var confirmationDefaults = $.fn.confirmation.Constructor.DEFAULTS;
+confirmationDefaults.whiteList = $.extend({}, confirmationDefaults.whiteList, {
+  a: confirmationDefaults.whiteList.a.concat(['data-apply', 'data-dismiss'])
+});
+
 function concatHashToString(hash){
   var emptyStr = '';
   $.each(hash, function(index){
@@ -57,6 +64,26 @@ function concatHashToString(hash){
 }
 
 var tableInstances = [];
+
+function replace_loading_button() {
+  var button = $('[data-loading-text]');
+  if (button.length) {
+    var attributes = button[0].attributes;
+    button.replaceWith($('<button '+ concatHashToString(attributes) +'>' + attributes.value.value + '</button>'));
+
+    $('[data-loading-text]:not(.disabled)').on('click', function () {
+      if($(this).hasClass('disabled')) {
+        return;
+      }
+
+      $(this).button('loading');
+    });
+  }
+}
+
+// Not in a ready handler: bootstrap-validator keeps the submit button found
+// when it initialises on window load, which jQuery 3 may fire before ready.
+replace_loading_button();
 
 $(document).ready(function() {
   create_table_clientside();
@@ -105,11 +132,6 @@ $(document).ready(function() {
     $(".row-template").trigger("row:deleted", $(this).closest("tr"));
   });
 
-  //
-  $('.btn-flat[data-loading-text]').click(function () {
-    $(this).button('loading');
-  });
-
   // Add breadcrumbs
   $('form.with-breadcrumbs').each(function(idx, form) {
     var $forms = $(form);
@@ -119,21 +141,6 @@ $(document).ready(function() {
     var $link = $(link);
     $link.attr('href', addCurrentBreadcrumbs($link.attr('href')));
   });
-
-  // Add loader to button with .data-loading-text
-  var button = $('[data-loading-text]');
-  if (button.length) {
-    var attributes = button[0].attributes;
-    button.replaceWith($('<button '+ concatHashToString(attributes) +'>' + attributes.value.value + '</button>'));
-
-    $('[data-loading-text]:not(.disabled)').on('click', function () {
-      if($(this).hasClass('disabled')) {
-        return;
-      }
-
-      $(this).button('loading');
-    });
-  }
 
   // Recalc datatables size after a tab change (useful for responsive tables)
   $('a[data-toggle="tab"]').on('shown.bs.tab', function () {

@@ -9,6 +9,8 @@ $('#services').on('change', function() {
 function hide_services() {
   $('#services option').each(function() {
     var service = $(this).val();
-    $('#' + service).addClass('hidden');
+    if (service) {
+      $('#' + service).addClass('hidden');
+    }
   })
 }
