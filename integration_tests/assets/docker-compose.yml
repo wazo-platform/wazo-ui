@@ -20,6 +20,14 @@ services:
     ports:
       - "9497"
 
+  confd:
+    image: wazoplatform/flask
+    ports:
+      - "9486"
+    volumes:
+      - "./confd_data:/usr/local/share/wazo-confd:ro"
+    command: python3 /usr/local/share/wazo-confd/mock-wazo-confd.py 9486
+
   browser:
     image: selenium/standalone-firefox
     ports:

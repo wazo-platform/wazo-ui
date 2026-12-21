@@ -3,6 +3,7 @@ services:
     depends_on:
       - ui
       - auth
+      - confd
       - browser
     environment:
-      TARGETS: "browser:4444 ui:9296 auth:9497"
+      TARGETS: "browser:4444 ui:9296 auth:9497 confd:9486"
